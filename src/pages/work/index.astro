@@ -16,6 +16,15 @@ const pubLogos: Record<string, { src: string }> = {
     'Micro Lub': microLubLogo,
 };
 
+const pubUrls: Record<string, string> = {
+    'The Japan Times': 'https://www.japantimes.co.jp/',
+    'Ito-en': 'https://www.itoen-global.com/',
+    'Hotel Tavinos Kyoto': 'https://hoteltavinos.com/en/',
+    'Micro Lub': 'https://microlub.com/',
+};
+
+const pubTextHidden = new Set(['The Japan Times', 'Ito-en', 'Hotel Tavinos Kyoto', 'Micro Lub']);
+
 const entries = (await getCollection('work'))
     .filter((e) => !e.data.draft && e.data.type && e.data.date && e.data.title)
     .sort((a, b) => b.data.date!.valueOf() - a.data.date!.valueOf());
@@ -53,15 +62,18 @@ function formatDate(date: Date) {
                     return (
                         <li class="work-entry" data-type={entry.data.type}>
                             <p class="work-entry__meta">
-                                {logo && (
-                                    <img
-                                        src={logo.src}
-                                        alt=""
-                                        aria-hidden="true"
-                                        class="pub-logo"
-                                    />
+                                {logo && (() => {
+                                    const pubUrl = pubUrls[entry.data.publication];
+                                    const img = <img src={logo.src} alt="" aria-hidden="true" class="pub-logo" />;
+                                    return pubUrl ? (
+                                        <a href={pubUrl} target="_blank" rel="noopener noreferrer" class="pub-logo-link" aria-label={`Visit ${entry.data.publication}`}>
+                                            {img}
+                                        </a>
+                                    ) : img;
+                                })()}
+                                {!pubTextHidden.has(entry.data.publication) && (
+                                    <span>{entry.data.publication}</span>
                                 )}
-                                <span>{entry.data.publication}</span>
                                 <span aria-hidden="true">—</span>
                                 <time datetime={entry.data.date.toISOString()}>
                                     {formatDate(entry.data.date)}
